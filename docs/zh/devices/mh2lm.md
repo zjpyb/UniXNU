@@ -6,7 +6,7 @@
 
 LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22AP\) iOS 16.7.16 \(build 20H392, Darwin 22.6.0\) on a 16 KiB monolithic xnu-8796.141.3 kernel. Hardware-verified through baseline 0408 \(4.75 GiB RAM, 8-core Kryo 485 sched\_amp + PSCI-2b C4/D1+C4, OSM DVFS, single-writer clocks/RPMh, SMMU-500, UFS 3.0, DWC3 USB, R66456 OLED VIG0 QSEED3 + 60 Hz zero-copy IOSurface, Synaptics TCM HID, Adreno 640 + HakiosMetal.bundle, WCN3990 802.11ac/WPA3-SAE Wi-Fi, IPA v4.1/GSI v2.0 + stock CommCenter 4G LTE/VoLTE/IMS, and V0-V1 DW7800 PCM-FIFO haptics\). Active full-source development lives at https://github.com/shenli99/ios-mh2lm.
 
-源记录: [porting.toml](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/porting.toml), `6b2e3306fe356e9f7705759fa3c26b0478b9ece0`.
+源记录: [porting.toml](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/porting.toml), `bd3ee7e04512827ff7da3980a5f0923db47832f4`.
 
 本页按设备记录自动生成。
 
@@ -54,6 +54,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 - Apple never released source for iOS 16's xnu-8796.142.1 kernelcache, so stock-kernelcache prelink cannot pair with open-source xnu-8796.141.3. A 16 KiB monolithic kernel embedding libpthread, HFS+, IOHIDFamily, BearSSL, and native SM8150 drivers runs stock iPhone X iOS 16.7.16 userspace cleanly.
 - Third-party upstream sources \(libpthread-514.100.2, hfs-627.100.6, IOHIDFamily-1915.140.3, BearSSL, hakios-metal\) are pinned by immutable commit SHA in feeds.toml and staged by scripts/stage-oss-sources.py rather than vendored directly into this repository.
 - All 27 layered patches replay onto staged xnu-8796.141.3 with 5441/5441 non-SDK files byte-identical to shenli99/ios-mh2lm full-source commit 47a6e6b1c8130890ddfdc3aad4b88422af288571.
+- .github/workflows/build-linux.yml verifies dts/mh2lm.dts, replays all 27 XNU patches + hakios-metal patch, installs UniXNU's open-source Linux Mach-O toolchain, rebuilds adaptive iig with patches/toolchain/0001-iig-port-auto-iorpc.patch \(so xnu-8796 compiles without IORPC.kernelContent\), and compiles DEVELOPMENT ARM64 MH2LM on ubuntu-latest with a 100% open-source fakeroot.
 
 ### 完成条件 {#configuration-completion}
 
@@ -70,9 +71,9 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#configuration-evidence}
 
-- `source`: [Format 2 board configuration pinning SM8150, ios-16.7.16-20H392, 16 KiB page size, DarwinBoot, and device:patches/xnu/series.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/board.toml)
-- `source`: [Immutable 40-character commit pins for xnu-8796.141.3, libpthread-514.100.2, hfs-627.100.6, IOHIDFamily-1915.140.3, bearssl-mh2lm-mirror, hakios-metal, and darwin-xnu-build.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/feeds.toml)
-- `host`: [Replayed all 27 layered patches cleanly onto staged xnu-8796.141.3; verified 5441/5441 files 100% byte-identical to ios-mh2lm full-source.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/series)
+- `source`: [Format 2 board configuration pinning SM8150, ios-16.7.16-20H392, 16 KiB page size, DarwinBoot, and device:patches/xnu/series.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/board.toml)
+- `source`: [Immutable 40-character commit pins for xnu-8796.141.3, libpthread-514.100.2, hfs-627.100.6, IOHIDFamily-1915.140.3, bearssl-mh2lm-mirror, hakios-metal, and darwin-xnu-build.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/feeds.toml)
+- `host`: [Replayed all 27 layered patches cleanly onto staged xnu-8796.141.3; verified 5441/5441 files 100% byte-identical to ios-mh2lm full-source.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/series)
   Command: <code>python3 scripts/stage-oss-sources.py --output /tmp/mh2lm-xnu --apply</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
 ## 固件与启动 {#firmware}
@@ -116,7 +117,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#firmware-evidence}
 
-- `source`: [DarwinBoot panel identity selection and handoff patch for R66456 \(PV\) OLED.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/boot-support/0001-mh2lm-darwinboot-panel-selection.patch)
+- `source`: [DarwinBoot panel identity selection and handoff patch for R66456 \(PV\) OLED.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/boot-support/0001-mh2lm-darwinboot-panel-selection.patch)
 - `device`: [LG G8X hardware boots through Aloha UEFI and DarwinBoot into iOS 16.7.16 SpringBoard with 4.75 GiB DRAM and panel handoff verified.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>fastboot boot out-bs/boot-mh2lm-0408.img</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -158,7 +159,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#cpu-evidence}
 
-- `source`: [Native SweetPlatformExpert, SweetCPU, IOQcomCpuOsm, GenericInterruptController, TLMMGPIOController, IOQcomPDC, and SweetWatchdog drivers.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0301-platform-cpu-osm-and-interrupts.patch)
+- `source`: [Native SweetPlatformExpert, SweetCPU, IOQcomCpuOsm, GenericInterruptController, TLMMGPIOController, IOQcomPDC, and SweetWatchdog drivers.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0301-platform-cpu-osm-and-interrupts.patch)
 - `device`: [Verified 8/8 Kryo 485 cores online under sched\_amp \(4E+4P\), OSM CPU/L3 scaling active, and 97.9%-98.9% C4 residency during screen-off with 4G LTE + Wi-Fi online.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-power-check.py --sample 30</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -198,7 +199,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#memory-evidence}
 
-- `source`: [Multi-instance IOQcomSMMU and IOQcomIommuDomain implementation for SM8150 apps-smmu and gpu-smmu.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0303-iommu-smmu500.patch)
+- `source`: [Multi-instance IOQcomSMMU and IOQcomIommuDomain implementation for SM8150 apps-smmu and gpu-smmu.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0303-iommu-smmu500.patch)
 - `device`: [4.75 GiB DRAM active with zero apps-smmu or gpu-smmu faults across 128 MiB Wi-Fi stress, 57.79 Mbps LTE IPA traffic, and 60 Hz Adreno 640 rendering.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-ctl.py dmesg | grep -E 'IOQcomSMMU|memory'</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -240,7 +241,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#storage-evidence}
 
-- `source`: [Unified IOQcomUFS \(U0-U4\), sweet\_ufs.c BSD block bridge, and read-only IOQcomExt4 helper.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0401-storage-ufs-and-ext4.patch)
+- `source`: [Unified IOQcomUFS \(U0-U4\), sweet\_ufs.c BSD block bridge, and read-only IOQcomExt4 helper.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0401-storage-ufs-and-ext4.patch)
 - `device`: [UFS 3.0 dual-lane HS-G3B QD=32 mounts HFS+ userdata root with LUN 4/5 disk-writes=0; DWC3 USB hot-replug verified 3/3 clean.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-ctl.py dmesg | grep -E 'IOQcomUFS|IOQcomDWC3'</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -281,7 +282,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#display-evidence}
 
-- `source`: [Complete D1-D4 SweetMDSS, VIG0 QSEED3 scaling, SweetPanelPins, SweetFramebuffer, and zero-copy SweetSurface drivers.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0404-display-mdss-framebuffer-surface.patch)
+- `source`: [Complete D1-D4 SweetMDSS, VIG0 QSEED3 scaling, SweetPanelPins, SweetFramebuffer, and zero-copy SweetSurface drivers.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0404-display-mdss-framebuffer-surface.patch)
 - `device`: [Verified 60 Hz PP0\_TX\_DONE zero-copy IOSurface scanout, 1125x2436-&gt;1080x2340 VIG0 QSEED3 scaling, 40s dim -&gt; 60s Auto-Lock, and artifact-free black fade wake.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-ctl.py dmesg | grep -E 'SweetMDSS|SweetFB'</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -321,7 +322,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#input-evidence}
 
-- `source`: [QUPv3 GENI SE, GPI DMA + FIFO I2C, Synaptics TCM touch, and SweetHID bridge.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0403-qupv3-geni-i2c-touch-hid.patch)
+- `source`: [QUPv3 GENI SE, GPI DMA + FIFO I2C, Synaptics TCM touch, and SweetHID bridge.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0403-qupv3-geni-i2c-touch-hid.patch)
 - `device`: [Full-screen Synaptics TCM multi-touch aligned to VIG0 QSEED3 scaling and PM8150 keys verified across lock screen, SpringBoard, and Safari.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-ctl.py dmesg | grep -E 'SweetSynapticsTCM|IOQcomGeniI2C|SweetHID'</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -362,8 +363,8 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#gpu-evidence}
 
-- `source`: [Native Adreno 640 kernel driver, GMU HFI v2, ZAP PAS 13, PM4/SPI 300 fence, and IOUserClient.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0601-gpu-adreno640-gmu-userclient.patch)
-- `source`: [MH2LM Adreno 640 \(0x06040001\) and iOS 16.7.16 HakiosMetal.bundle patch on top of oosexgang/hakios-metal.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/hakios-metal/0001-mh2lm-adreno640-and-ios16-bundle.patch)
+- `source`: [Native Adreno 640 kernel driver, GMU HFI v2, ZAP PAS 13, PM4/SPI 300 fence, and IOUserClient.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0601-gpu-adreno640-gmu-userclient.patch)
+- `source`: [MH2LM Adreno 640 \(0x06040001\) and iOS 16.7.16 HakiosMetal.bundle patch on top of oosexgang/hakios-metal.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/hakios-metal/0001-mh2lm-adreno640-and-ios16-bundle.patch)
 - `device`: [Native Adreno 640 + HakiosMetal.bundle passes 282/282 compiler/GPU probes and drives backboardd/SpringBoard/MobileSafari at 60 Hz with GMU Slumber verified.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/metal-prof.py --frames 120</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -404,7 +405,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#network-evidence}
 
-- `source`: [Self-contained W0-W8 native WCN3990 Wi-Fi, WPA3-SAE/PMF crypto, and IO80211 en0 implementation.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0602-wifi-icnss-wcn3990-io80211.patch)
+- `source`: [Self-contained W0-W8 native WCN3990 Wi-Fi, WPA3-SAE/PMF crypto, and IO80211 en0 implementation.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0602-wifi-icnss-wcn3990-io80211.patch)
 - `device`: [Verified 5 GHz 802.11ac VHT80 \(866 Mbps link\), WPA3-SAE + PMF, 128 MiB bidirectional stress at 82.3/64.5 Mbps with 0 errors, and true WLAN\_MODE=OFF.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-ctl.py dmesg | grep -E 'IOQcomWcn3990|IOQcomICNSS'</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -444,7 +445,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#baseband-evidence}
 
-- `source`: [Native B0-B7 IOQcomIPA \(IPA v4.1/GSI v2.0/QMAP v1\), IOQcomBaseband \(22 child services + VoLTE/IMS\), and BSD pdp\_ip0..3.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0603-baseband-ipa-gsi-volte-pdp.patch)
+- `source`: [Native B0-B7 IOQcomIPA \(IPA v4.1/GSI v2.0/QMAP v1\), IOQcomBaseband \(22 child services + VoLTE/IMS\), and BSD pdp\_ip0..3.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0603-baseband-ipa-gsi-volte-pdp.patch)
 - `device`: [Verified China Telecom 460-11 4G LTE \(57.79 Mbps Safari download, 0 errors\), VoLTE/IMS SIP/2.0 200 OK active \(sms,voice\), bidirectional call signaling &amp; SMS, 3 bars, 97.9%-98.9% screen-off C4.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-ctl.py dmesg | grep -E 'IOQcomIPA|IOQcomBaseband|pdp_ip'</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -482,7 +483,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#haptics-evidence}
 
-- `source`: [Native IOQcomDW7800 PCM-FIFO LRA haptics driver and AppleSPUHapticsAudioDriver bridge.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0604-haptics-dw7800-pcm-fifo.patch)
+- `source`: [Native IOQcomDW7800 PCM-FIFO LRA haptics driver and AppleSPUHapticsAudioDriver bridge.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0604-haptics-dw7800-pcm-fifo.patch)
 
 ## 音频 {#audio}
 
@@ -558,8 +559,8 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#power-evidence}
 
-- `source`: [Single-writer SM8150 clock/GDSC/PLL/RCG tree and dual APPS/Display RSC RPMh stack.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0302-clocks-rpmh-rsc-subsystem.patch)
-- `source`: [Native SPMI, IRQ mux, ADC5, RTC, PMIC power/keys, and PM8150B SMB5 battery/charger drivers.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/patches/xnu/0304-pmic-spmi-adc5-rtc-battery.patch)
+- `source`: [Single-writer SM8150 clock/GDSC/PLL/RCG tree and dual APPS/Display RSC RPMh stack.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0302-clocks-rpmh-rsc-subsystem.patch)
+- `source`: [Native SPMI, IRQ mux, ADC5, RTC, PMIC power/keys, and PM8150B SMB5 battery/charger drivers.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/patches/xnu/0304-pmic-spmi-adc5-rtc-battery.patch)
 - `device`: [Verified +1,991 mA wall fast-charge, +358..+368 mA net PC USB charge, 21.0 C battery temp, and 97.9%-98.9% C4 residency with 4G LTE + Wi-Fi online.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-power-check.py --sample 60</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -587,6 +588,8 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 ### 开发经验 {#packaging-findings}
 
 - Local Linux cross-compile turnaround is 4-15 seconds incremental while reproducing the full 16 KiB monolithic MH2LM Mach-O kernel.
+- scripts/build-linux-kernel.py builds DEVELOPMENT ARM64 MH2LM completely from open-source feeds \(AvailabilityVersions, libplatform, libdispatch, Libc, compiler-rt, UniXNU TargetConditionals.h\) on Linux without any macOS SDK, producing a 17,880,760-byte ARMv8.2-A kernel in 54.1s clean with NO\_KEXTD=1 and zero PAUTH/RCPC/RCPC2 instructions in \_\_TEXT\_EXEC.
+- scripts/patch-linux-iig.py + patches/toolchain/0001-iig-port-auto-iorpc.patch rebuilds Nyktis/iig-port on top of UniXNU's setup-toolchain.py so one adaptive iig binary auto-detects struct IORPC.kernelContent for xnu-8796 vs xnu-10063+.
 - Apple IPSW, kernelcache, DeviceTree, and base-d22ap.adt remain excluded from git and are verified by SHA-256 on the host.
 
 ### 完成条件 {#packaging-completion}
@@ -603,9 +606,11 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#packaging-evidence}
 
-- `source`: [Deterministic stager and patch replayer pinning xnu-8796.141.3, libpthread, hfs, IOHIDFamily, and bearssl-mh2lm-mirror with SHA-256 verification.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/scripts/stage-oss-sources.py)
-- `host`: [Verified exact commit pins, BearSSL SHA-256 fingerprint acb7defd7dffba7db5516894c58bf7371f3e95d63bb20eddf27c000cd55ceb49, and clean 27/27 patch replay.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/scripts/stage-oss-sources.py)
+- `source`: [Deterministic stager and patch replayer pinning xnu-8796.141.3, libpthread, hfs, IOHIDFamily, and bearssl-mh2lm-mirror with SHA-256 verification.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/scripts/stage-oss-sources.py)
+- `host`: [Verified exact commit pins, BearSSL SHA-256 fingerprint acb7defd7dffba7db5516894c58bf7371f3e95d63bb20eddf27c000cd55ceb49, and clean 27/27 patch replay.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/scripts/stage-oss-sources.py)
   Command: <code>python3 scripts/stage-oss-sources.py --output /tmp/mh2lm-xnu --apply</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
+- `host`: [Clean Linux build from 100% open-source fakeroot + 27 layered patches succeeded in 54.1s: kernel.development.mh2lm \(17,880,760 B, sha256=d524bb8c7e34e308cc68ceaa1fa6249459df4ae08f13f645fa118405b3098d83\), NO\_KEXTD=1, \_\_TEXT\_EXEC=9,781,248 B \(pauth=0 rcpc=0 rcpc2=0\).](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/scripts/build-linux-kernel.py)
+  Command: <code>python3 scripts/build-linux-kernel.py --toolchain /opt/unixnu-linux --build-root /tmp/mh2lm-build --target-conditionals UniXNU/scripts/linux/TargetConditionals.h --clean -j12</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 - `device`: [Assembled MH2LM 16 KiB kernel, qupv3 + --baseband --ipa --wlan ADT, and FV payload boot stock iOS 16.7.16 on LG G8X hardware.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>fastboot boot out-bs/boot-mh2lm-0408.img</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
@@ -645,7 +650,7 @@ LG G8X ThinQ \(LM-G850, mh2lm\) on Qualcomm SM8150 running stock iPhone X \(D22A
 
 ### 证据 {#diagnostics-evidence}
 
-- `source`: [Remote log pull, deployment, and fastboot reboot CLI for LG G8X mh2lm.](https://github.com/shenli99/UniXNU-mh2lm/blob/6b2e3306fe356e9f7705759fa3c26b0478b9ece0/scripts/sweet-ctl.py)
+- `source`: [Remote log pull, deployment, and fastboot reboot CLI for LG G8X mh2lm.](https://github.com/shenli99/UniXNU-mh2lm/blob/bd3ee7e04512827ff7da3980a5f0923db47832f4/scripts/sweet-ctl.py)
 - `device`: [Verified live dmesg capture, power/C4 sampling, and hands-free reboot to fastboot on LG G8X.](https://github.com/shenli99/ios-mh2lm/commit/47a6e6b1c8130890ddfdc3aad4b88422af288571)
   Command: <code>python3 scripts/sweet-ctl.py status</code>. Revision: `47a6e6b1c8130890ddfdc3aad4b88422af288571`.
 
